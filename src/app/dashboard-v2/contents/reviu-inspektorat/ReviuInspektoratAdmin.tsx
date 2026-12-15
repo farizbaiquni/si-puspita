@@ -5,10 +5,10 @@
 /*  Menu "Reviu Inspektorat" untuk admin OTHER_ADMIN.                  */
 /*                                                                      */
 /*  2 tab:                                                             */
-/*   - "Siap Direviu"   → pengajuan yang telaah internal = SELESAI      */
-/*                        & reviuInspektoratStatus belum di-set.        */
-/*   - "Sudah Direviu"  → pengajuan yang reviuInspektoratStatus =        */
-/*                        "MENUNGGU_REVIU".                             */
+/*   - "Pengajuan Reviu"     → pengajuan yang telaah internal = SELESAI */
+/*                             & reviuInspektoratStatus belum di-set.    */
+/*   - "Sedang Proses Reviu" → pengajuan yang reviuInspektoratStatus =   */
+/*                             "MENUNGGU_REVIU".                        */
 /* ------------------------------------------------------------------ */
 
 import { useMemo, useState } from "react";
@@ -200,7 +200,7 @@ const StatCard: React.FC<{
   </div>
 );
 
-/* ==================== Kartu: Siap Direviu ==================== */
+/* ==================== Kartu: Pengajuan Reviu ==================== */
 
 const KartuSiapDireviu: React.FC<{
   pengajuan: FormulirPenghapusanPiutangOPDRecord;
@@ -245,7 +245,7 @@ const KartuSiapDireviu: React.FC<{
   );
 };
 
-/* ==================== Kartu: Sudah Direviu ==================== */
+/* ==================== Kartu: Sedang Proses Reviu ==================== */
 
 const KartuSudahDireviu: React.FC<{
   pengajuan: FormulirPenghapusanPiutangOPDRecord;
@@ -322,7 +322,7 @@ export default function ReviuInspektoratAdmin() {
     return set;
   }, [semuaTelaah]);
 
-  /* ── Tab "Siap Direviu" ── */
+  /* ── Tab "Pengajuan Reviu" ── */
   const daftarSiap = useMemo(
     () =>
       semuaPengajuan
@@ -339,7 +339,7 @@ export default function ReviuInspektoratAdmin() {
     [semuaPengajuan, setTelaahSelesai],
   );
 
-  /* ── Tab "Sudah Direviu" ── */
+  /* ── Tab "Sedang Proses Reviu" ── */
   const daftarSudah = useMemo(
     () =>
       semuaPengajuan
@@ -424,8 +424,8 @@ export default function ReviuInspektoratAdmin() {
   };
 
   const tabs: { key: TabKey; label: string; count: number }[] = [
-    { key: "siap", label: "Siap Direviu", count: stats.siap },
-    { key: "sudah", label: "Sudah Direviu", count: stats.sudah },
+    { key: "siap", label: "Pengajuan Reviu", count: stats.siap },
+    { key: "sudah", label: "Sedang Proses Reviu", count: stats.sudah },
   ];
 
   return (
@@ -451,7 +451,7 @@ export default function ReviuInspektoratAdmin() {
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <StatCard
           icon={<IconInbox />}
-          label="Siap Direviu"
+          label="Pengajuan Reviu"
           value={stats.siap}
           sublabel="Perlu tindakan"
           accentClass="bg-[#7c3aed]"
@@ -460,7 +460,7 @@ export default function ReviuInspektoratAdmin() {
         />
         <StatCard
           icon={<IconSparkles />}
-          label="Sudah Direviu"
+          label="Sedang Proses Reviu"
           value={stats.sudah}
           sublabel="Menunggu proses offline"
           accentClass="bg-[#0f9b6e]"
@@ -550,8 +550,8 @@ export default function ReviuInspektoratAdmin() {
 
         <div className="shrink-0 text-xs text-[#7a8899]">
           {tab === "siap"
-            ? `${siapFiltered.length} pengajuan`
-            : `${sudahFiltered.length} sudah direviu`}
+            ? `${siapFiltered.length} pengajuan reviu`
+            : `${sudahFiltered.length} sedang proses reviu`}
         </div>
       </div>
 
@@ -562,7 +562,7 @@ export default function ReviuInspektoratAdmin() {
             icon={<IconCheckBig />}
             title={
               daftarSiap.length === 0
-                ? "Tidak ada pengajuan yang siap direviu"
+                ? "Tidak ada pengajuan yang siap diajukan reviu"
                 : "Tidak ada yang cocok"
             }
             subtitle={
@@ -592,7 +592,7 @@ export default function ReviuInspektoratAdmin() {
             icon={<IconShield />}
             title={
               daftarSudah.length === 0
-                ? "Belum ada pengajuan yang direviu"
+                ? "Belum ada pengajuan dalam proses reviu"
                 : "Tidak ada yang cocok"
             }
             subtitle={
