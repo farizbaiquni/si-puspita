@@ -350,7 +350,7 @@ export interface FormulirPenghapusanPiutangOPDRecord {
   tanggalVerifikasi?: string | null;
   catatanVerifikasi?: string | null;
 
-  reviuInspektoratStatus?: "MENUNGGU_REVIU" | null;
+  reviuInspektoratStatus?: "MENUNGGU_REVIU" | "SELESAI_REVIU" | null;
 
   jumlahRevisi?: number;
 

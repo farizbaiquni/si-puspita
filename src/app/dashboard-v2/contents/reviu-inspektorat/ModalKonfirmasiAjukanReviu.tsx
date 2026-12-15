@@ -244,7 +244,7 @@ export default function ModalKonfirmasiAjukanReviu({
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-[#7a8899]">
               Pastikan kedua dokumen sudah benar. Setelah diajukan, pengajuan
-              tidak dapat dikembalikan ke tahap Siap Direviu.
+              tidak dapat dikembalikan ke daftar Pengajuan Reviu.
             </p>
           </div>
 
