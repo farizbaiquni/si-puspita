@@ -138,7 +138,7 @@ const REVIU_BADGE = {
 
 const StatusBadge: React.FC<{
   status: StatusFormulir;
-  reviuStatus?: "MENUNGGU_REVIU" | null;
+  reviuStatus?: "MENUNGGU_REVIU" | "SELESAI_REVIU" | null;
   compact?: boolean;
 }> = ({ status, reviuStatus, compact = false }) => {
   const cfg =

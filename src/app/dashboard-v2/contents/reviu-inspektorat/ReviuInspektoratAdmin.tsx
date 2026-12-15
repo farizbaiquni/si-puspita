@@ -4,11 +4,15 @@
 /*  ReviuInspektoratAdmin.tsx                                          */
 /*  Menu "Reviu Inspektorat" untuk admin OTHER_ADMIN.                  */
 /*                                                                      */
-/*  2 tab:                                                             */
-/*   - "Pengajuan Reviu"     → pengajuan yang telaah internal = SELESAI */
-/*                             & reviuInspektoratStatus belum di-set.    */
-/*   - "Sedang Proses Reviu" → pengajuan yang reviuInspektoratStatus =   */
-/*                             "MENUNGGU_REVIU".                        */
+/*  3 tab:                                                             */
+/*   - "Pengajuan Reviu"         → pengajuan yang telaah internal =     */
+/*                                 SELESAI & reviuInspektoratStatus      */
+/*                                 belum di-set.                         */
+/*   - "Sedang Proses Reviu"     → pengajuan yang reviuInspektoratStatus */
+/*                                 = "MENUNGGU_REVIU".                   */
+/*   - "Sudah Dilakukan Reviu"   → pengajuan yang reviuInspektoratStatus */
+/*                                 = "SELESAI_REVIU" (belum ada aksi     */
+/*                                 untuk mengisi status ini).            */
 /* ------------------------------------------------------------------ */
 
 import { useMemo, useState } from "react";
@@ -163,7 +167,7 @@ const IconSparkles = () => (
 
 /* ==================== Tipe ==================== */
 
-type TabKey = "siap" | "sudah";
+type TabKey = "siap" | "sudah" | "selesai";
 
 /* ==================== Stat Card ==================== */
 
@@ -280,6 +284,41 @@ const KartuSudahDireviu: React.FC<{
   );
 };
 
+/* ==================== Kartu: Sudah Dilakukan Reviu ==================== */
+
+const KartuSelesaiDireviu: React.FC<{
+  pengajuan: FormulirPenghapusanPiutangOPDRecord;
+}> = ({ pengajuan }) => {
+  const identitas = pengajuan.nomorRegistrasi || pengajuan.nomorPengajuan;
+  return (
+    <div className="group relative flex flex-col gap-3 overflow-hidden rounded-sm border border-[#a7f3d0] bg-white transition-all duration-150 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+      <div className="absolute inset-y-0 left-0 w-0.75 bg-[#0f9b6e]" />
+      <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-[#e6f7f2] text-[#0f9b6e] sm:flex">
+        <IconShield />
+      </div>
+      <div className="min-w-0 flex-1 p-4 sm:p-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-mono text-[11.5px] font-bold tracking-tight text-[#1a4e8f]">
+            {identitas}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-sm border border-[#a7f3d0] bg-[#ecfdf5] px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#065f46] uppercase">
+            Sudah Dilakukan Reviu
+          </span>
+        </div>
+        <div className="mt-1.5 truncate text-[15px] leading-tight font-bold text-[#1a1a2e]">
+          {pengajuan.namaOPD}
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#7a8899]">
+          <span className="truncate">{pengajuan.namaPenanggungJawab}</span>
+          <span className="font-bold text-[#1a4e8f]">
+            {formatRupiah(pengajuan.totalNilaiPiutang)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* ==================== Empty ==================== */
 
 const EmptyState: React.FC<{
@@ -351,6 +390,18 @@ export default function ReviuInspektoratAdmin() {
     [semuaPengajuan],
   );
 
+  /* ── Tab "Sudah Dilakukan Reviu" ── */
+  const daftarSelesai = useMemo(
+    () =>
+      semuaPengajuan
+        .filter((p) => p.reviuInspektoratStatus === "SELESAI_REVIU")
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        ),
+    [semuaPengajuan],
+  );
+
   /* ── Daftar OPD unik ── */
   const daftarOPD = useMemo(() => {
     const set = new Set<string>();
@@ -385,10 +436,19 @@ export default function ReviuInspektoratAdmin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [daftarSudah, search, filterOPD],
   );
+  const selesaiFiltered = useMemo(
+    () => daftarSelesai.filter(matchFilter),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [daftarSelesai, search, filterOPD],
+  );
 
   const stats = useMemo(
-    () => ({ siap: daftarSiap.length, sudah: daftarSudah.length }),
-    [daftarSiap, daftarSudah],
+    () => ({
+      siap: daftarSiap.length,
+      sudah: daftarSudah.length,
+      selesai: daftarSelesai.length,
+    }),
+    [daftarSiap, daftarSudah, daftarSelesai],
   );
 
   const isFilterAktif = Boolean(search.trim() || filterOPD);
@@ -426,6 +486,11 @@ export default function ReviuInspektoratAdmin() {
   const tabs: { key: TabKey; label: string; count: number }[] = [
     { key: "siap", label: "Pengajuan Reviu", count: stats.siap },
     { key: "sudah", label: "Sedang Proses Reviu", count: stats.sudah },
+    {
+      key: "selesai",
+      label: "Sudah Dilakukan Reviu",
+      count: stats.selesai,
+    },
   ];
 
   return (
@@ -448,7 +513,7 @@ export default function ReviuInspektoratAdmin() {
       )}
 
       {/* Stat cards */}
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
           icon={<IconInbox />}
           label="Pengajuan Reviu"
@@ -466,6 +531,15 @@ export default function ReviuInspektoratAdmin() {
           accentClass="bg-[#0f9b6e]"
           bgClass="bg-[#e6f7f2]"
           borderClass="border-[#a7e8d4]"
+        />
+        <StatCard
+          icon={<IconShield />}
+          label="Sudah Dilakukan Reviu"
+          value={stats.selesai}
+          sublabel="Reviu selesai"
+          accentClass="bg-[#1a4e8f]"
+          bgClass="bg-[#e8f0fb]"
+          borderClass="border-[#a0bdec]"
         />
       </div>
 
@@ -551,7 +625,9 @@ export default function ReviuInspektoratAdmin() {
         <div className="shrink-0 text-xs text-[#7a8899]">
           {tab === "siap"
             ? `${siapFiltered.length} pengajuan reviu`
-            : `${sudahFiltered.length} sedang proses reviu`}
+            : tab === "sudah"
+              ? `${sudahFiltered.length} sedang proses reviu`
+              : `${selesaiFiltered.length} sudah dilakukan reviu`}
         </div>
       </div>
 
@@ -605,6 +681,29 @@ export default function ReviuInspektoratAdmin() {
           <div className="space-y-2.5">
             {sudahFiltered.map((p) => (
               <KartuSudahDireviu key={p.id} pengajuan={p} />
+            ))}
+          </div>
+        ))}
+
+      {tab === "selesai" &&
+        (selesaiFiltered.length === 0 ? (
+          <EmptyState
+            icon={<IconShield />}
+            title={
+              daftarSelesai.length === 0
+                ? "Belum ada pengajuan yang sudah dilakukan reviu"
+                : "Tidak ada yang cocok"
+            }
+            subtitle={
+              daftarSelesai.length === 0
+                ? "Pengajuan akan muncul di sini setelah reviu Inspektorat dinyatakan selesai."
+                : "Coba ubah kata kunci pencarian atau filter OPD."
+            }
+          />
+        ) : (
+          <div className="space-y-2.5">
+            {selesaiFiltered.map((p) => (
+              <KartuSelesaiDireviu key={p.id} pengajuan={p} />
             ))}
           </div>
         ))}

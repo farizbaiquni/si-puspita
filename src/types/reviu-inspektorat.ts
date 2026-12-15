@@ -7,16 +7,22 @@
 /* ------------------------------------------------------------------ */
 
 /**
- * Status reviu inspektorat — sementara hanya 1 nilai. Dirancang sebagai
- * array (extensible) supaya kalau nanti perlu tambah "SELESAI_REVIU",
- * tinggal tambah nilai tanpa mengubah tipe.
+ * Status reviu inspektorat — dirancang sebagai array (extensible).
+ *  - "MENUNGGU_REVIU" → sudah diajukan, menunggu proses reviu offline.
+ *  - "SELESAI_REVIU"  → reviu Inspektorat sudah dilakukan (belum ada aksi
+ *                       untuk mengisi status ini — disiapkan untuk tab
+ *                       "Sudah Dilakukan Reviu").
  */
-export const REVIU_STATUS_OPTIONS = ["MENUNGGU_REVIU"] as const;
+export const REVIU_STATUS_OPTIONS = [
+  "MENUNGGU_REVIU",
+  "SELESAI_REVIU",
+] as const;
 export type ReviuStatus = (typeof REVIU_STATUS_OPTIONS)[number];
 
 /** Label tampilan per status. */
 export const REVIU_STATUS_LABEL: Record<ReviuStatus, string> = {
   MENUNGGU_REVIU: "Menunggu Reviu Inspektorat",
+  SELESAI_REVIU: "Sudah Dilakukan Reviu",
 };
 
 /**

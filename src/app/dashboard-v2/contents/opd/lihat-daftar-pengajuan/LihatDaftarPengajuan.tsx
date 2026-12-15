@@ -307,7 +307,7 @@ const StatCard: React.FC<{
 
 const StatusBadge: React.FC<{
   status: StatusFormulir;
-  reviuStatus?: "MENUNGGU_REVIU" | null;
+  reviuStatus?: "MENUNGGU_REVIU" | "SELESAI_REVIU" | null;
 }> = ({ status, reviuStatus }) => {
   const cfg =
     reviuStatus === "MENUNGGU_REVIU"
